@@ -42,9 +42,11 @@ function render() {
   $("#usage-bar").style.width = `${percent}%`;
   $("#daily-insight").textContent = totals.isOverdrawn
     ? `Déficit de ${money(Math.abs(totals.spendable))}. Réduis les dépenses ou ajuste les réservations.`
-    : totals.dailyCap < totals.plannedDailyTarget && totals.plannedDailyTarget > 0
-      ? `Ton plafond prudent est inférieur à ton objectif de ${money(totals.plannedDailyTarget - totals.dailyCap)} par jour.`
-      : `Tu peux viser jusqu’à ${money(totals.dailyCap)} par jour selon les données saisies.`;
+    : totals.daysRemaining === 0
+      ? "Date de rentrée atteinte ou dépassée. Mets à jour la prochaine date pour calculer un plafond quotidien."
+      : totals.dailyCap < totals.plannedDailyTarget && totals.plannedDailyTarget > 0
+        ? `Ton plafond prudent est inférieur à ton objectif de ${money(totals.plannedDailyTarget - totals.dailyCap)} par jour.`
+        : `Tu peux viser jusqu’à ${money(totals.dailyCap)} par jour selon les données saisies.`;
   renderTransactions();
   renderReservations();
   fillSettings();
