@@ -44,7 +44,7 @@ Les données restent dans le stockage local du navigateur. Elles ne sont envoyé
 - Pas de connexion bancaire ni de catégorisation automatique.
 - Les dates du cycle sont saisies manuellement.
 - Les calculs dépendent de l'exactitude des opérations saisies.
-- Les polices distantes sont facultatives ; une police système de remplacement est utilisée si elles ne chargent pas.
+- Aucun service tiers n'est nécessaire au fonctionnement de l'application.
 
 ## Stack
 
