@@ -17,9 +17,9 @@ Afficher l'argent réellement disponible après les dépenses déjà payées et 
 
 ## Règle de calcul
 
-`disponible = solde de départ + revenus reçus - dépenses payées - réservations impayées`
+`disponible = solde de départ + revenus reçus du cycle - dépenses payées du cycle - réservations impayées dues au plus tard à la prochaine rentrée`
 
-Une réservation marquée comme payée est transformée en dépense et retirée des réservations impayées dans la même opération : elle n'est donc pas déduite deux fois. Les revenus attendus ne sont pas comptabilisés avant leur réception.
+Les revenus et dépenses sont pris en compte uniquement si leur date est comprise entre la date de début du cycle et la date de rentrée, bornes incluses. Les opérations sans date valide sont ignorées dans les totaux du cycle. Une réservation impayée en retard reste comptée ; une réservation dont l'échéance est après la prochaine rentrée est affectée au cycle suivant. Une réservation marquée comme payée est transformée en dépense et retirée des réservations impayées dans la même opération : elle n'est donc pas déduite deux fois. Les revenus attendus ne sont pas comptabilisés avant leur réception.
 
 Le plafond quotidien divise le disponible par le nombre de jours calendaires restants, en incluant aujourd'hui et la date de rentrée. Un disponible négatif est affiché comme déficit ; il n'est pas masqué.
 
