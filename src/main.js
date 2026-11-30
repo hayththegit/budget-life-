@@ -113,7 +113,16 @@ $("#settings-form").addEventListener("submit", event => {
   if (openingBalance < 0 || dailyTarget < 0 || !periodStart || !payday || periodStart > payday) return notify("Vérifie les paramètres.");
   const previousSettings = data.settings;
   data.settings = { openingBalance, dailyTarget, periodStart, payday };
-  if (!persist()) { data.settings = previousSettings; return; }
+  if (!persist()) {
+    data.settings = previousSettings;
+    const status = $("#settings-save-status");
+    status.textContent = "Modifications non enregistrées. Rétablis l’accès au stockage puis réessaie.";
+    status.hidden = false;
+    return;
+  }
+  const status = $("#settings-save-status");
+  status.textContent = "";
+  status.hidden = true;
   $("#settings-panel").classList.add("hidden");
   notify("Paramètres enregistrés.");
 });
