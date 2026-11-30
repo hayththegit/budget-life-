@@ -1,5 +1,5 @@
 import { calculateBudget, formatMoney, localDateString } from "./budget.js";
-import { createDefaultData, loadData, saveData, exportData, importData, STORAGE_KEY } from "./storage.js";
+import { createDefaultData, loadData, saveData, exportData, importData } from "./storage.js";
 
 let data = loadData();
 const $ = selector => document.querySelector(selector);
@@ -20,8 +20,10 @@ function notify(message) {
   notify.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
 }
 function persist() {
-  try { saveData(data); render(); }
-  catch (error) { notify(error.message || "Enregistrement impossible."); }
+  try { saveData(data); }
+  catch (error) { notify(error.message || "Enregistrement impossible."); return false; }
+  render();
+  return true;
 }
 function render() {
   const totals = calculateBudget(data, today);
@@ -87,8 +89,9 @@ $("#settings-form").addEventListener("submit", event => {
   const periodStart = String(form.get("periodStart"));
   const payday = String(form.get("payday"));
   if (openingBalance < 0 || dailyTarget < 0 || !periodStart || !payday || periodStart > payday) return notify("Vérifie les paramètres.");
+  const previousSettings = data.settings;
   data.settings = { openingBalance, dailyTarget, periodStart, payday };
-  persist();
+  if (!persist()) { data.settings = previousSettings; return; }
   $("#settings-panel").classList.add("hidden");
   notify("Paramètres enregistrés.");
 });
@@ -99,7 +102,7 @@ $("#transaction-form").addEventListener("submit", event => {
   const amount = Number(form.get("amount"));
   if (!Number.isFinite(amount) || amount <= 0) return notify("Saisis un montant valide.");
   data.transactions.push({ id:uid(), type:String(form.get("type")), amount, category:String(form.get("category")), description:String(form.get("description")).trim(), date:String(form.get("date")) });
-  persist();
+  if (!persist()) { data.transactions.pop(); return; }
   event.currentTarget.reset();
   event.currentTarget.elements.date.value = today;
   notify("Opération ajoutée.");
@@ -110,7 +113,7 @@ $("#reservation-form").addEventListener("submit", event => {
   const amount = Number(form.get("amount"));
   if (!Number.isFinite(amount) || amount <= 0) return notify("Saisis un montant valide.");
   data.reservations.push({ id:uid(), label:String(form.get("label")).trim(), amount, dueDate:String(form.get("dueDate")), status:"unpaid", paidTransactionId:null });
-  persist();
+  if (!persist()) { data.reservations.pop(); return; }
   event.currentTarget.reset();
   notify("Somme réservée.");
 });
@@ -125,23 +128,40 @@ document.addEventListener("click", event => {
       data.transactions.push(transaction);
       reservation.status = "paid";
       reservation.paidTransactionId = transaction.id;
-      persist();
+      if (!persist()) {
+        data.transactions.pop();
+        reservation.status = "unpaid";
+        reservation.paidTransactionId = null;
+        return;
+      }
       notify("Réservation marquée comme payée.");
     }
   } else if (deleteTransactionId) {
+    const previousTransactions = data.transactions;
+    const previousReservations = data.reservations.map(item => ({ ...item }));
     const transaction = data.transactions.find(item => item.id === deleteTransactionId);
     if (transaction?.reservationId) {
       const reservation = data.reservations.find(item => item.id === transaction.reservationId);
       if (reservation) { reservation.status = "unpaid"; reservation.paidTransactionId = null; }
     }
     data.transactions = data.transactions.filter(item => item.id !== deleteTransactionId);
-    persist();
+    if (!persist()) {
+      data.transactions = previousTransactions;
+      data.reservations = previousReservations;
+      return;
+    }
   } else if (deleteReservationId) {
     if (!confirm("Supprimer cette réservation ?")) return;
+    const previousTransactions = data.transactions;
+    const previousReservations = data.reservations;
     const reservation = data.reservations.find(item => item.id === deleteReservationId);
     if (reservation?.paidTransactionId) data.transactions = data.transactions.filter(item => item.id !== reservation.paidTransactionId);
     data.reservations = data.reservations.filter(item => item.id !== deleteReservationId);
-    persist();
+    if (!persist()) {
+      data.transactions = previousTransactions;
+      data.reservations = previousReservations;
+      return;
+    }
   }
 });
 $("#export-button").addEventListener("click", () => {
@@ -160,17 +180,18 @@ $("#import-input").addEventListener("change", async event => {
   try {
     const parsed = importData(await file.text());
     if (!confirm("Remplacer toutes les données actuelles par cette sauvegarde ?")) return;
+    const previousData = data;
     data = parsed;
-    persist();
+    if (!persist()) { data = previousData; return; }
     notify("Sauvegarde importée.");
   } catch (error) { notify(error.message || "Fichier invalide."); }
   finally { event.target.value = ""; }
 });
 $("#reset-button").addEventListener("click", () => {
   if (!confirm("Effacer toutes les données Budget Life enregistrées sur cet appareil ? Cette action est irréversible sans sauvegarde.")) return;
+  const previousData = data;
   data = createDefaultData();
-  localStorage.removeItem(STORAGE_KEY);
-  persist();
+  if (!persist()) { data = previousData; return; }
   notify("Données locales réinitialisées.");
 });
 render();
