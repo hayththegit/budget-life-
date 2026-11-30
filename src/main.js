@@ -86,7 +86,7 @@ $("#settings-form").addEventListener("submit", event => {
   const dailyTarget = Number(form.get("dailyTarget"));
   const periodStart = String(form.get("periodStart"));
   const payday = String(form.get("payday"));
-  if (openingBalance < 0 || dailyTarget < 0 || !periodStart || !payday) return notify("Vérifie les paramètres.");
+  if (openingBalance < 0 || dailyTarget < 0 || !periodStart || !payday || periodStart > payday) return notify("Vérifie les paramètres.");
   data.settings = { openingBalance, dailyTarget, periodStart, payday };
   persist();
   $("#settings-panel").classList.add("hidden");
