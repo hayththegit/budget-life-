@@ -25,7 +25,7 @@ export function calculateBudget(data, today = localDateString(new Date())) {
   const unpaidReservations = sumAmounts(data.reservations, item => item.status === "unpaid");
   const spendable = Number(data.settings.openingBalance || 0) + receivedIncome - paidExpenses - unpaidReservations;
   const daysRemaining = daysUntilPayday(today, data.settings.payday);
-  const dailyCap = daysRemaining > 0 ? Math.max(0, spendable / daysRemaining) : Math.max(0, spendable);
+  const dailyCap = daysRemaining > 0 ? Math.max(0, spendable / daysRemaining) : 0;
   return {
     receivedIncome,
     paidExpenses,
