@@ -1,8 +1,30 @@
 import { calculateBudget, formatMoney, localDateString } from "./budget.js";
 import { createDefaultData, loadData, saveData, exportData, importData } from "./storage.js";
 
-let data = loadData();
+let data;
+let storageLoadError = null;
+try {
+  data = loadData();
+} catch (error) {
+  storageLoadError = error;
+}
 const $ = selector => document.querySelector(selector);
+
+if (storageLoadError) {
+  const panel = document.createElement("main");
+  panel.setAttribute("role", "alert");
+  panel.style.cssText = "max-width:42rem;margin:12vh auto;padding:2rem;font:16px/1.5 system-ui,sans-serif;color:#202124";
+  const heading = document.createElement("h1");
+  heading.textContent = "Sauvegarde locale inaccessible";
+  const message = document.createElement("p");
+  message.textContent = storageLoadError.message;
+  const reload = document.createElement("button");
+  reload.type = "button";
+  reload.textContent = "Réessayer";
+  reload.addEventListener("click", () => window.location.reload());
+  panel.append(heading, message, reload);
+  document.body.replaceChildren(panel);
+} else {
 const money = formatMoney;
 const today = localDateString();
 
@@ -195,3 +217,4 @@ $("#reset-button").addEventListener("click", () => {
   notify("Données locales réinitialisées.");
 });
 render();
+}
