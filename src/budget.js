@@ -3,11 +3,18 @@ export function sumAmounts(items, predicate = () => true) {
 }
 
 function parseCalendarDate(value) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  if (!value || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
   return date.getTime();
+}
+
+function isWithinCycle(value, periodStart, payday) {
+  const date = parseCalendarDate(value);
+  const start = parseCalendarDate(periodStart);
+  const end = parseCalendarDate(payday);
+  return date !== null && start !== null && end !== null && start <= end && date >= start && date <= end;
 }
 
 export function daysUntilPayday(today, payday) {
@@ -18,13 +25,20 @@ export function daysUntilPayday(today, payday) {
 }
 
 export function calculateBudget(data, today = localDateString(new Date())) {
+  const { periodStart, payday } = data.settings;
+  const isTransactionInCycle = item => isWithinCycle(item.date, periodStart, payday);
   const receivedIncome = sumAmounts(data.transactions, item =>
-    item.type === "income" && item.status !== "planned" && item.received !== false
+    item.type === "income" && item.status !== "planned" && item.received !== false && isTransactionInCycle(item)
   );
-  const paidExpenses = sumAmounts(data.transactions, item => item.type === "expense");
-  const unpaidReservations = sumAmounts(data.reservations, item => item.status === "unpaid");
+  const paidExpenses = sumAmounts(data.transactions, item =>
+    item.type === "expense" && isTransactionInCycle(item)
+  );
+  // Overdue reservations remain commitments; reservations due after payday belong to a later cycle.
+  const unpaidReservations = sumAmounts(data.reservations, item =>
+    item.status === "unpaid" && parseCalendarDate(item.dueDate) !== null && parseCalendarDate(item.dueDate) <= parseCalendarDate(payday)
+  );
   const spendable = Number(data.settings.openingBalance || 0) + receivedIncome - paidExpenses - unpaidReservations;
-  const daysRemaining = daysUntilPayday(today, data.settings.payday);
+  const daysRemaining = daysUntilPayday(today, payday);
   const dailyCap = daysRemaining > 0 ? Math.max(0, spendable / daysRemaining) : 0;
   return {
     receivedIncome,
