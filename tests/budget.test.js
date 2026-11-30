@@ -161,3 +161,6 @@ test("backup import accepts valid leap-day dates", () => {
   assert.doesNotThrow(() => importData(JSON.stringify(backup)));
 });
 
+test("date parsing handles years below 100 without a 1900 offset", () => {
+  assert.equal(daysUntilPayday("0099-12-30", "0100-01-02"), 4);
+});
