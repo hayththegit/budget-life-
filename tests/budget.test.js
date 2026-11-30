@@ -3,33 +3,88 @@ import assert from "node:assert/strict";
 import { calculateBudget, daysUntilPayday } from "../src/budget.js";
 
 const base = {
-  settings: { openingBalance: 1000, payday: "2026-12-10", dailyTarget: 50 },
+  settings: { openingBalance: 1000, periodStart: "2026-12-01", payday: "2026-12-10", dailyTarget: 50 },
   transactions: [],
   reservations: []
 };
 
-test("available money subtracts paid expenses and unpaid reservations", () => {
-  const result = calculateBudget({ ...base, transactions: [{ type:"expense", amount:200 }], reservations: [{ status:"unpaid", amount:150 }] }, "2026-12-01");
+test("available money subtracts cycle expenses and unpaid commitments due by payday", () => {
+  const result = calculateBudget({
+    ...base,
+    transactions: [{ type:"expense", amount:200, date:"2026-12-03" }],
+    reservations: [{ status:"unpaid", amount:150, dueDate:"2026-12-08" }]
+  }, "2026-12-01");
   assert.equal(result.spendable, 650);
   assert.equal(result.paidExpenses, 200);
   assert.equal(result.unpaidReservations, 150);
 });
 
 test("received income counts; planned income does not", () => {
-  const result = calculateBudget({ ...base, transactions: [{ type:"income", amount:300, status:"received" }, { type:"income", amount:500, status:"planned" }] }, "2026-12-01");
+  const result = calculateBudget({
+    ...base,
+    transactions: [
+      { type:"income", amount:300, status:"received", date:"2026-12-04" },
+      { type:"income", amount:500, status:"planned", date:"2026-12-05" }
+    ]
+  }, "2026-12-01");
   assert.equal(result.receivedIncome, 300);
   assert.equal(result.spendable, 1300);
 });
 
+test("transactions before and after the current cycle are excluded", () => {
+  const result = calculateBudget({
+    ...base,
+    transactions: [
+      { type:"income", amount:400, date:"2026-11-30" },
+      { type:"income", amount:100, date:"2026-12-01" },
+      { type:"expense", amount:50, date:"2026-12-10" },
+      { type:"expense", amount:700, date:"2026-12-11" }
+    ]
+  }, "2026-12-01");
+  assert.equal(result.receivedIncome, 100);
+  assert.equal(result.paidExpenses, 50);
+  assert.equal(result.spendable, 1050);
+});
+
+test("reservations overdue or due by payday count; later reservations do not", () => {
+  const result = calculateBudget({
+    ...base,
+    reservations: [
+      { status:"unpaid", amount:100, dueDate:"2026-11-28" },
+      { status:"unpaid", amount:200, dueDate:"2026-12-10" },
+      { status:"unpaid", amount:300, dueDate:"2026-12-11" },
+      { status:"paid", amount:400, dueDate:"2026-12-05" }
+    ]
+  }, "2026-12-01");
+  assert.equal(result.unpaidReservations, 300);
+  assert.equal(result.spendable, 700);
+});
+
+test("transactions with missing or invalid dates are excluded", () => {
+  const result = calculateBudget({
+    ...base,
+    transactions: [
+      { type:"expense", amount:100 },
+      { type:"expense", amount:200, date:"2026-02-30" }
+    ]
+  }, "2026-12-01");
+  assert.equal(result.paidExpenses, 0);
+  assert.equal(result.spendable, 1000);
+});
+
 test("marking a reservation paid moves it from reserved to spent exactly once", () => {
-  const unpaid = calculateBudget({ ...base, reservations:[{status:"unpaid",amount:250}] }, "2026-12-01");
-  const paid = calculateBudget({ ...base, transactions:[{type:"expense",amount:250}], reservations:[{status:"paid",amount:250}] }, "2026-12-01");
+  const unpaid = calculateBudget({ ...base, reservations:[{status:"unpaid",amount:250,dueDate:"2026-12-05"}] }, "2026-12-01");
+  const paid = calculateBudget({
+    ...base,
+    transactions:[{type:"expense",amount:250,date:"2026-12-05"}],
+    reservations:[{status:"paid",amount:250,dueDate:"2026-12-05"}]
+  }, "2026-12-01");
   assert.equal(unpaid.spendable, 750);
   assert.equal(paid.spendable, 750);
 });
 
 test("negative available balance is preserved and flagged", () => {
-  const result = calculateBudget({ ...base, reservations:[{status:"unpaid",amount:1200}] }, "2026-12-01");
+  const result = calculateBudget({ ...base, reservations:[{status:"unpaid",amount:1200,dueDate:"2026-12-05"}] }, "2026-12-01");
   assert.equal(result.spendable, -200);
   assert.equal(result.isOverdrawn, true);
   assert.equal(result.dailyCap, 0);
