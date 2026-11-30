@@ -58,14 +58,31 @@ export function validateData(data) {
   return data;
 }
 
+export class StorageLoadError extends Error {
+  constructor(message, cause) {
+    super(message, { cause });
+    this.name = "StorageLoadError";
+  }
+}
+
 export function loadData() {
+  let raw;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultData();
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (error) {
+    throw new StorageLoadError(
+      "Impossible d’accéder à la sauvegarde locale. Aucune donnée n’a été modifiée. Rétablis l’accès au stockage puis recharge la page.",
+      error
+    );
+  }
+  if (raw === null) return createDefaultData();
+  try {
     return validateData(JSON.parse(raw));
   } catch (error) {
-    console.error("Budget Life: impossible de charger les données locales.", error);
-    return createDefaultData();
+    throw new StorageLoadError(
+      "La sauvegarde locale est illisible ou invalide. Aucune donnée n’a été modifiée. Ne réinitialise pas le stockage ; restaure l’accès ou récupère une sauvegarde valide.",
+      error
+    );
   }
 }
 
