@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Budget Life — suivre son argent disponible et son budget quotidien.">
+  <title>Budget Life</title>
+  <link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Budget Life accueil"><span class="brand-mark">B</span><span>Budget<span class="brand-accent">Life</span></span></a>
+      <div class="topbar-right"><span class="local-label">Données enregistrées sur cet appareil</span><button class="icon-button" id="export-button" type="button" aria-label="Exporter les données" title="Exporter">↓</button><label class="icon-button import-button" title="Importer" aria-label="Importer les données">↑<input id="import-input" type="file" accept="application/json,.json" hidden></label></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div><p class="eyebrow">TON ARGENT, SANS FLOU</p><h1>Garde le contrôle.</h1><p class="muted">Visualise ce qui est vraiment disponible après tes obligations.</p></div>
+        <button class="text-button" id="settings-toggle" type="button">Paramètres <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <section class="settings-panel panel hidden" id="settings-panel" aria-labelledby="settings-title">
+        <div class="section-heading"><div><p class="eyebrow">CONFIGURATION</p><h2 id="settings-title">Ton cycle budgétaire</h2></div><button class="icon-button" id="settings-close" type="button" aria-label="Fermer">×</button></div>
+        <form id="settings-form" class="form-grid">
+          <label>Solde de départ (DH)<input name="openingBalance" type="number" min="0" step="0.01" required></label>
+          <label>Prochaine rentrée d’argent<input name="payday" type="date" required></label>
+          <label>Objectif quotidien (DH)<input name="dailyTarget" type="number" min="0" step="0.01" required></label>
+          <label>Début du cycle<input name="periodStart" type="date" required></label>
+          <div class="form-actions"><button class="primary-button" type="submit">Enregistrer</button></div>
+        </form>
+      </section>
+
+      <section class="summary-grid" aria-label="Résumé du budget">
+        <article class="balance-card">
+          <div class="card-top"><span class="card-label">DISPONIBLE RÉEL</span><span class="live-dot">● Calcul actualisé</span></div>
+          <p class="balance-amount" id="spendable-value">0 DH</p>
+          <p class="balance-note" id="balance-note">Après dépenses et réservations non payées</p>
+          <div class="balance-footer"><span id="days-left">— jours restants</span><span id="daily-cap">0 DH / jour</span></div>
+        </article>
+        <article class="metric-card"><span class="metric-icon">↗</span><span class="metric-label">Revenus reçus</span><strong id="income-value">0 DH</strong><small>Uniquement l’argent encaissé</small></article>
+        <article class="metric-card"><span class="metric-icon">↘</span><span class="metric-label">Dépenses payées</span><strong id="spent-value">0 DH</strong><small id="spent-caption">Sur ce cycle</small></article>
+        <article class="metric-card"><span class="metric-icon">◷</span><span class="metric-label">À réserver</span><strong id="reserved-value">0 DH</strong><small>Obligations non réglées</small></article>
+      </section>
+
+      <section class="content-grid">
+        <div class="main-column">
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">SUIVI DU CYCLE</p><h2>Ton rythme</h2></div><span class="period-chip" id="period-label">Cycle en cours</span></div>
+            <div class="progress-meta"><span>Argent consommé ou réservé</span><strong id="usage-percent">0 %</strong></div>
+            <div class="progress-track"><div class="progress-fill" id="usage-bar"></div></div>
+            <div class="progress-legend"><span><i class="legend-dot spent-dot"></i> Payé</span><span><i class="legend-dot reserved-dot"></i> Réservé</span><span id="target-label">Objectif : —</span></div>
+            <div class="daily-insight" id="daily-insight">Ajoute tes dépenses et tes obligations pour commencer.</div>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">MOUVEMENTS</p><h2>Ajouter une opération</h2></div></div>
+            <form id="transaction-form" class="transaction-form">
+              <div class="type-switch"><label><input type="radio" name="type" value="expense" checked><span>Dépense</span></label><label><input type="radio" name="type" value="income"><span>Revenu reçu</span></label></div>
+              <div class="form-grid">
+                <label>Montant (DH)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
+                <label>Catégorie<select name="category" required><option value="Alimentation">Alimentation</option><option value="Transport">Transport</option><option value="Logement">Logement</option><option value="Factures">Factures</option><option value="Santé">Santé</option><option value="Café">Café</option><option value="Loisirs">Loisirs</option><option value="Autres">Autres</option></select></label>
+                <label class="wide-field">Description<input name="description" maxlength="90" placeholder="Ex. courses, transport..." required></label>
+                <label>Date<input name="date" type="date" required></label>
+                <div class="form-actions"><button class="primary-button" type="submit">Ajouter l’opération</button></div>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">HISTORIQUE</p><h2>Dernières opérations</h2></div></div>
+            <div id="transactions-list" class="list-stack"><p class="empty-state">Aucune opération pour le moment.</p></div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel">
+            <div class="section-heading"><div><p class="eyebrow">À NE PAS OUBLIER</p><h2>Réservations</h2></div></div>
+            <form id="reservation-form" class="compact-form">
+              <label>Obligation<input name="label" maxlength="70" placeholder="Ex. facture internet" required></label>
+              <label>Montant (DH)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></label>
+              <label>Échéance<input name="dueDate" type="date" required></label>
+              <button class="secondary-button" type="submit">+ Réserver cette somme</button>
+            </form>
+            <div class="divider"></div>
+            <div id="reservations-list" class="list-stack"><p class="empty-state">Aucune réservation.</p></div>
+          </section>
+          <section class="panel note-panel"><span class="note-symbol">i</span><div><strong>Comment est calculé le disponible ?</strong><p>Solde de départ + revenus reçus − dépenses payées − réservations encore impayées. Un revenu prévu ne compte pas tant qu’il n’est pas reçu.</p></div></section>
+          <button class="danger-text" id="reset-button" type="button">Réinitialiser les données locales</button>
+        </aside>
+      </section>
+    </main>
+    <footer><span>Budget Life <span id="app-version">MVP 0.1.0</span></span><span>Privé par défaut · Stockage local</span></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
