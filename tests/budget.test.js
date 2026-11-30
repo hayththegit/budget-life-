@@ -19,16 +19,19 @@ test("available money subtracts paid expenses and unpaid reservations", () => {
   assert.equal(result.unpaidReservations, 150);
 });
 
-test("received income is counted but planned income is not", () => {
+test("received income counts; planned income does not", () => {
   const result = calculateBudget({
     ...base,
-    transactions: [{ type:"income", amount:300, status:"received" }]
+    transactions: [
+      { type:"income", amount:300, status:"received" },
+      { type:"income", amount:500, status:"planned" }
+    ]
   }, "2026-12-01");
   assert.equal(result.receivedIncome, 300);
   assert.equal(result.spendable, 1300);
 });
 
-test("marking a reservation paid must move it from reserved to spent once", () => {
+test("marking a reservation paid moves it from reserved to spent exactly once", () => {
   const unpaid = calculateBudget({ ...base, reservations:[{status:"unpaid",amount:250}] }, "2026-12-01");
   const paid = calculateBudget({
     ...base,
@@ -50,6 +53,10 @@ test("payday is counted inclusively and past payday returns zero days", () => {
   assert.equal(daysUntilPayday("2026-12-01","2026-12-10"), 10);
   assert.equal(daysUntilPayday("2026-12-10","2026-12-10"), 1);
   assert.equal(daysUntilPayday("2026-12-11","2026-12-10"), 0);
+});
+
+test("invalid calendar dates are rejected", () => {
+  assert.equal(daysUntilPayday("2026-02-30","2026-03-10"), 0);
 });
 
 test("zero balance with no expenses remains zero", () => {
