@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateBudget, daysUntilPayday } from "../src/budget.js";
+import { importData } from "../src/storage.js";
 
 const base = {
   settings: { openingBalance: 1000, periodStart: "2026-12-01", payday: "2026-12-10", dailyTarget: 50 },
@@ -116,3 +117,47 @@ test("calendar date parsing accepts leap-year boundaries", () => {
   assert.equal(daysUntilPayday("2024-02-28", "2024-03-01"), 3);
   assert.equal(daysUntilPayday("2025-02-28", "2025-03-01"), 2);
 });
+
+const validBackup = {
+  schemaVersion: 1,
+  settings: { openingBalance: 1000, periodStart: "2026-12-01", payday: "2026-12-10", dailyTarget: 50 },
+  transactions: [],
+  reservations: []
+};
+
+test("backup import rejects invalid cycle dates, reversed cycles, and invalid daily targets", () => {
+  const invalidBackups = [
+    { ...validBackup, settings: { ...validBackup.settings, periodStart: "2026-02-30" } },
+    { ...validBackup, settings: { ...validBackup.settings, payday: "not-a-date" } },
+    { ...validBackup, settings: { ...validBackup.settings, periodStart: "2026-12-11", payday: "2026-12-10" } },
+    { ...validBackup, settings: { ...validBackup.settings, dailyTarget: -1 } },
+    { ...validBackup, settings: { ...validBackup.settings, dailyTarget: "not-a-number" } }
+  ];
+  for (const backup of invalidBackups) {
+    assert.throws(() => importData(JSON.stringify(backup)));
+  }
+});
+
+test("backup import rejects transactions and reservations with invalid dates", () => {
+  const badTransaction = {
+    ...validBackup,
+    transactions: [{ id: "tx-1", type: "expense", amount: 10, date: "2026-02-30" }]
+  };
+  const missingReservationDate = {
+    ...validBackup,
+    reservations: [{ id: "res-1", status: "unpaid", amount: 10 }]
+  };
+  assert.throws(() => importData(JSON.stringify(badTransaction)));
+  assert.throws(() => importData(JSON.stringify(missingReservationDate)));
+});
+
+test("backup import accepts valid leap-day dates", () => {
+  const backup = {
+    ...validBackup,
+    settings: { ...validBackup.settings, periodStart: "2024-02-28", payday: "2024-03-01" },
+    transactions: [{ id: "tx-1", type: "expense", amount: 10, date: "2024-02-29" }],
+    reservations: [{ id: "res-1", status: "unpaid", amount: 5, dueDate: "2024-03-01" }]
+  };
+  assert.doesNotThrow(() => importData(JSON.stringify(backup)));
+});
+
