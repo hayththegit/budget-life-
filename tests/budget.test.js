@@ -111,3 +111,8 @@ test("zero balance with no expenses remains zero", () => {
   assert.equal(result.spendable, 0);
   assert.equal(result.dailyCap, 0);
 });
+
+test("calendar date parsing accepts leap-year boundaries", () => {
+  assert.equal(daysUntilPayday("2024-02-28", "2024-03-01"), 3);
+  assert.equal(daysUntilPayday("2025-02-28", "2025-03-01"), 2);
+});
