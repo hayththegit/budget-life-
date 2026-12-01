@@ -1,6 +1,14 @@
 # Budget Life
 
-Prototype mobile-first de suivi budgétaire personnel. Ce dépôt sert également de projet pilote pour tester et améliorer le plugin **Development Engineer**.
+Prototype mobile-first de suivi budgétaire personnel. Dans le cadre du projet **Development Engineer**, ce dépôt est exclusivement un banc d'essai technique pour évaluer le plugin ; il ne constitue pas le produit principal ni une autorisation d'ajouter des fonctionnalités hors scénario de test.
+
+## Rôle dans le projet Development Engineer
+
+Ce dépôt est utilisé comme banc d'essai contrôlé pour évaluer les capacités du plugin Development Engineer : inspection d'un dépôt existant, diagnostic, stratégie de tests, gestion des erreurs de persistance, Auto-Audit et traçabilité.
+
+Le scénario de sauvegarde en cas d'échec est un cas de test ciblé. Les résultats doivent distinguer les tests unitaires Node, les tests avec DOM simulé, les tests dans un navigateur réel et les contrôles CI. La présence d'un test dans le dépôt ne prouve pas qu'il a été exécuté ; un résultat simulé ne vaut pas preuve navigateur ou CI.
+
+Les règles de périmètre, le protocole de reprise et les critères de preuve sont consignés dans [DEVELOPMENT_ENGINEER_MISSION.md](./DEVELOPMENT_ENGINEER_MISSION.md).
 
 ## Objectif du MVP
 
