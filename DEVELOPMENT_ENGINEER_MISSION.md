@@ -97,10 +97,10 @@ Si une action envisagée ne sert pas directement l'évaluation ou l'amélioratio
 Dépôt : https://github.com/hayththegit/budget-life-  
 Branche de test suivie : `fix/auto-audit-date-parsing`
 
-Dernier HEAD consigné dans le journal au 2026-12-01 :  
-`06f13f9bf5bb3182165528db5f92f114943a10c1`
+HEAD de référence avant cette mise à jour documentaire globale (1 décembre 2026) :  
+`eb591edc6abeb872b3dcf7b4f0e9f5c2328740c9`
 
-Comparaison avec `main` consignée et revérifiée : 15 commits en avance, 0 en retard. Refaire cette vérification à chaque reprise ; ne pas supposer que le SHA est encore actuel.
+Comparaison avec `main` vérifiée sur cette référence : 16 commits en avance, 0 en retard. Ce SHA est un point de départ historique, pas une garantie de HEAD courant. Refaire cette vérification à chaque reprise ; ne jamais supposer que le SHA est encore actuel.
 
 Commande de test déclarée dans `package.json` : `npm test` → `node --test`.  
 Commande de démarrage déclarée : `npm run start` → `node ./scripts/serve.js`.
@@ -124,12 +124,12 @@ Les rapports précédents indiquent des tests Node avec DOM simulé et une valid
 
 Toujours distinguer les niveaux : test unitaire, test d'intégration avec DOM simulé, navigateur réel, CI distante et invocation native du plugin.
 
-## 9. État de référence au 2026-12-01
+## 9. État de référence au 2026-12-01 — revalidation documentaire globale
 
 - Package Development Engineer 0.1.3 : package et release confirmés par Plugin Creator.
 - Audit statique du package 0.1.3 : accepté dans son périmètre statique ; aucune modification du plugin justifiée.
 - Installation, activation, chargement runtime des six Skills et invocation native : non vérifiés / bloqués dans la session précédente.
-- Dépôt Budget Life : branche de test et HEAD indiqués ci-dessus consignés dans le journal ; revérifier avant de s'y fier.
+- Dépôt Budget Life : HEAD de référence avant la mise à jour documentaire globale `eb591edc6abeb872b3dcf7b4f0e9f5c2328740c9` ; comparaison vérifiée à 16 commits en avance sur `main`, 0 en retard. Le commit de mise à jour documentaire ultérieur doit être relevé dans le journal ; revérifier le HEAD avant toute nouvelle intervention.
 - Les rapports historiques de tests Node avec DOM simulé ne valent pas preuve de test navigateur ou de CI.
 - Aucun workflow GitHub Actions n'a été trouvé dans les arbres complets de `main` et de la branche examinée ; aucune run/check GitHub n'était associée au commit contrôlé. Une CI externe n'est pas exclue.
 - Le dernier travail de préparation a proposé un diagnostic approfondi en lecture seule. Ce diagnostic n'est pas considéré comme commencé ou terminé sans nouvelles preuves.
